@@ -11,6 +11,8 @@ existingSecret:
   # injected with envFrom and therefore its keys must use the application's
   # exact environment-variable names (DATABASE_URL, REDIS_URL, cloud keys,
   # Keycloak client secret, TestOps credentials, and similar values).
+  # DATABASE_URL uses postgres.dinecodetalkers.com:5432/appfactory through the
+  # shared PgBouncer service; do not point the chart directly at PostgreSQL.
   name: app-factory-runtime
   redisPasswordKey: REDIS_PASSWORD
 

@@ -56,8 +56,10 @@ KEYCLOAK_CLIENT_SECRET
 Add the cloud, model-provider, storage, and TestOps credential keys used by the
 selected environment. Do not place their values in this public repository.
 
-`DATABASE_URL` must point to the centralized PostgreSQL service and use the
-least-privilege App Factory role. `REDIS_URL` must point to the chart's Redis
+`DATABASE_URL` must use the shared PgBouncer client endpoint
+`postgres.dinecodetalkers.com:5432/appfactory` and the least-privilege
+`appfactory_runtime` role prepared in Vault. The application expects the
+`postgresql+asyncpg` URL scheme. `REDIS_URL` must point to the chart's Redis
 Service and include the password from `REDIS_PASSWORD`.
 
 ## Database gate
