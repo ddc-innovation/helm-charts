@@ -1,13 +1,18 @@
 # Production overlay. Images are pinned to the reviewed Harbor artifacts.
 api:
-  replicas: 1
+  replicas: 2
+  podAntiAffinity:
+    # Prefer separate worker nodes while still allowing scheduling during a
+    # one-node maintenance window.
+    enabled: true
   image:
     digest: sha256:44cc3fb746fed1bcba5a6229a6afb0aa717c3d3b7502705d653c4428957ce180
   uploads:
     persistence:
       # Longhorn serves RWX through its share-manager/NFSv4.1 path. Start with
-      # one API replica, then this access mode permits reviewed horizontal scale.
+      # two API replicas and retain the pre-RWX claim separately for rollback.
       accessMode: ReadWriteMany
+      claimNameSuffix: uploads-rwx
 
 worker:
   replicas: 1

@@ -24,6 +24,9 @@ serviceAccount:
 
 api:
   replicas: 1
+  podAntiAffinity:
+    enabled: false
+    topologyKey: kubernetes.io/hostname
   image:
     repository: harbor.dinecodetalkers.com/app-factory/api
     digest: ""
@@ -66,6 +69,7 @@ api:
       storageClass: longhorn
       accessMode: ReadWriteOnce
       size: 1Gi
+      claimNameSuffix: uploads
     emptyDirSizeLimit: 1Gi
 
 worker:

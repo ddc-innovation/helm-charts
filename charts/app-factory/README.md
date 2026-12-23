@@ -18,8 +18,9 @@ a Secret, runs a database migration, or deploys PostgreSQL.
   Factory does not authorize stopping or removing that container or its volume.
 - The uploads volume was empty at discovery, but the chart retains a small
   Longhorn PVC until object-storage-only operation is verified. The production
-  overlay requests `ReadWriteMany`; Longhorn implements that mode through its
-  share-manager NFSv4.1 path. The initial deployment remains one API replica.
+  overlay creates a distinct `uploads-rwx` `ReadWriteMany` claim; Longhorn
+  implements that mode through its share-manager NFSv4.1 path. The initial
+  deployment runs two API replicas with preferred cross-node anti-affinity.
 - Redis contained a small amount of transient state. Perform a queue drain or
   an explicit Redis transfer decision at cutover.
 - App Factory already uses centralized INNONET Keycloak; this migration does

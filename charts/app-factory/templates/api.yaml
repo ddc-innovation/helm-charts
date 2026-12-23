@@ -1,4 +1,5 @@
 {{- $name := include "app-factory.componentName" (dict "root" . "component" "api") -}}
+{{- $uploadsClaimName := printf "%s-%s" $name .Values.api.uploads.persistence.claimNameSuffix -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -30,6 +31,22 @@ spec:
       {{- include "app-factory.imagePullSecrets" . | nindent 6 }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.api.podAntiAffinity.enabled }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: {{ .Values.api.podAntiAffinity.topologyKey | quote }}
+                labelSelector:
+                  matchLabels:
+                    {{- include "app-factory.componentSelectorLabels" (dict "root" . "component" "api") | nindent 20 }}
+      {{- else }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- end }}
       containers:
         - name: api
           image: {{ include "app-factory.image" (dict "component" "api" "image" .Values.api.image) | quote }}
@@ -62,7 +79,7 @@ spec:
         - name: uploads
           {{- if .Values.api.uploads.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ $name }}-uploads
+            claimName: {{ $uploadsClaimName }}
           {{- else }}
           emptyDir:
             sizeLimit: {{ .Values.api.uploads.emptyDirSizeLimit }}
@@ -72,10 +89,6 @@ spec:
             sizeLimit: 1Gi
       {{- with .Values.nodeSelector }}
       nodeSelector:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.affinity }}
-      affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       {{- with .Values.tolerations }}
@@ -104,7 +117,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ $name }}-uploads
+  name: {{ $uploadsClaimName }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "app-factory.componentLabels" (dict "root" . "component" "api") | nindent 4 }}
