@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["api", "worker", "redis", "existingSecret", "config", "ingress"],
+  "properties": {
+    "api": {
+      "type": "object",
+      "required": ["replicas", "image"],
+      "properties": {
+        "replicas": {"type": "integer", "minimum": 1},
+        "image": {"$ref": "#/$defs/image"}
+      }
+    },
+    "worker": {
+      "type": "object",
+      "required": ["replicas", "image"],
+      "properties": {
+        "replicas": {"type": "integer", "minimum": 1},
+        "image": {"$ref": "#/$defs/image"}
+      }
+    },
+    "redis": {
+      "type": "object",
+      "required": ["image"],
+      "properties": {
+        "image": {"$ref": "#/$defs/image"}
+      }
+    },
+    "existingSecret": {
+      "type": "object",
+      "required": ["name", "redisPasswordKey"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "redisPasswordKey": {"type": "string", "minLength": 1}
+      }
+    },
+    "config": {
+      "type": "object",
+      "required": ["TESTOPS_ENDPOINT", "RUN_MIGRATIONS"],
+      "properties": {
+        "TESTOPS_ENDPOINT": {"type": "string", "minLength": 1},
+        "RUN_MIGRATIONS": {"type": "string", "enum": ["false"]}
+      },
+      "additionalProperties": {"type": ["string", "number", "boolean"]}
+    },
+    "ingress": {
+      "type": "object",
+      "required": ["host"],
+      "properties": {
+        "host": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "$defs": {
+    "image": {
+      "type": "object",
+      "required": ["repository", "digest", "pullPolicy"],
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "pullPolicy": {"type": "string", "enum": ["Always", "IfNotPresent", "Never"]}
+      }
+    }
+  }
+}

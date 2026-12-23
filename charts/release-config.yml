@@ -28,3 +28,14 @@ charts:
     bump: patch
     set:
       image.tag: abcdef0
+  app-factory:
+    path: charts/app-factory
+    namespace: app-factory
+    bump: patch
+    set:
+      api.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      worker.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      redis.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      config.TESTOPS_ENDPOINT: dns:///testops-api.testops.svc.cluster.local:50051
+    tests:
+      - [bash, charts/app-factory/ci/check.sh]

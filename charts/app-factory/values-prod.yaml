@@ -1,0 +1,16 @@
+# Production overlay. Immutable image digests and the Rancher-reachable
+# TestOps endpoint are supplied by the deployment ActionFlow.
+api:
+  replicas: 1
+
+worker:
+  replicas: 1
+
+ingress:
+  enabled: true
+  host: app-factory.dinecodetalkers.com
+
+config:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  RUN_MIGRATIONS: "false"

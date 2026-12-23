@@ -1,0 +1,15 @@
+apiVersion: v2
+name: app-factory
+description: >-
+  App Factory API, Celery worker, and Redis for Rancher/RKE2. PostgreSQL is
+  external and all credentials come from a pre-existing Kubernetes Secret.
+type: application
+version: 0.1.0
+appVersion: "migration-candidate"
+kubeVersion: ">=1.25.0-0"
+home: https://app-factory.dinecodetalkers.com
+keywords:
+  - app-factory
+  - fastapi
+  - celery
+  - redis
