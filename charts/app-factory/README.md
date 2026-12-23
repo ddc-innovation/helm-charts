@@ -23,6 +23,11 @@ a Secret, runs a database migration, or deploys PostgreSQL.
   deployment runs two API replicas with preferred cross-node anti-affinity.
 - Redis contained a small amount of transient state. Perform a queue drain or
   an explicit Redis transfer decision at cutover.
+- The captured API image's static frontend contains the production API origin.
+  For the temporary test hostname, the chart can copy those static files into
+  an `emptyDir` and replace only that compiled origin before the API starts.
+  The Harbor image stays immutable. Replace this migration bridge with a
+  same-origin source build once the source repository has approved CI access.
 - App Factory already uses centralized INNONET Keycloak; this migration does
   not deploy or migrate Keycloak. The chart replaces only the Docker-specific
   internal alias with the Rancher-reachable centralized URL. The separate

@@ -10,6 +10,17 @@
 {{- if and .Values.api.uploads.persistence.enabled (eq .Values.api.uploads.persistence.accessMode "ReadWriteOnce") (gt (int .Values.api.replicas) 1) -}}
 {{- fail "api.replicas must be 1 while uploads uses ReadWriteOnce; move uploads fully to object storage or select reviewed RWX storage before scaling" -}}
 {{- end -}}
+{{- if .Values.api.frontend.runtimeOriginReplacement.enabled -}}
+{{- if not .Values.api.frontend.runtimeOriginReplacement.sourceOrigin -}}
+{{- fail "api.frontend.runtimeOriginReplacement.sourceOrigin is required when runtime origin replacement is enabled" -}}
+{{- end -}}
+{{- if not .Values.api.frontend.runtimeOriginReplacement.targetOrigin -}}
+{{- fail "api.frontend.runtimeOriginReplacement.targetOrigin is required when runtime origin replacement is enabled" -}}
+{{- end -}}
+{{- if eq .Values.api.frontend.runtimeOriginReplacement.sourceOrigin .Values.api.frontend.runtimeOriginReplacement.targetOrigin -}}
+{{- fail "frontend sourceOrigin and targetOrigin must differ" -}}
+{{- end -}}
+{{- end -}}
 {{- if not .Values.ingress.host -}}
 {{- fail "ingress.host is required" -}}
 {{- end -}}
