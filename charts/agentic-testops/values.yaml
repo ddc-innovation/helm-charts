@@ -1,0 +1,159 @@
+# Agentic TestOps chart defaults. This chart never creates credentials or PostgreSQL.
+
+nameOverride: ""
+# The production service contract is testops-api.testops.svc.cluster.local.
+fullnameOverride: testops
+
+imagePullSecrets:
+  - name: harbor-agentic-testops-pull
+
+existingSecret:
+  # Created through the approved Vault flow. It contains POSTGRES_PASSWORD,
+  # cloud credentials, Keycloak client credentials, and application secrets.
+  name: agentic-testops-runtime
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  automountServiceAccountToken: false
+
+api:
+  replicas: 2
+  podAntiAffinity:
+    enabled: true
+    topologyKey: kubernetes.io/hostname
+  image:
+    repository: harbor.dinecodetalkers.com/agentic-testops/api
+    digest: ""
+    pullPolicy: IfNotPresent
+  args: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "2"]
+  ports:
+    http: 8000
+    grpc: 50051
+  terminationGracePeriodSeconds: 30
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {cpu: "1", memory: 2Gi}
+  probes:
+    startup:
+      httpGet: {path: /health, port: http}
+      failureThreshold: 30
+      periodSeconds: 5
+    readiness:
+      httpGet: {path: /health, port: http}
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    liveness:
+      httpGet: {path: /health, port: http}
+      periodSeconds: 30
+      timeoutSeconds: 10
+      failureThreshold: 3
+
+worker:
+  replicas: 2
+  image:
+    repository: harbor.dinecodetalkers.com/agentic-testops/worker
+    digest: ""
+    pullPolicy: IfNotPresent
+  command: [celery]
+  args: [-A, app.tasks.celery_app, worker, -l, info, -c, "1", -Q, "file_processing,automation,git,default"]
+  terminationGracePeriodSeconds: 120
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {cpu: "1", memory: 2Gi}
+
+flower:
+  enabled: true
+  replicas: 1
+  image:
+    repository: harbor.dinecodetalkers.com/agentic-testops/flower
+    digest: ""
+    pullPolicy: IfNotPresent
+  command: [celery]
+  args: [flower]
+  service:
+    port: 5555
+  persistence:
+    enabled: true
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 1Gi
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 128Mi}
+
+redis:
+  image:
+    repository: harbor.dinecodetalkers.com/agentic-testops/redis
+    digest: ""
+    pullPolicy: IfNotPresent
+  service:
+    port: 6379
+  persistence:
+    enabled: true
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 1Gi
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+
+# The database route is shared PgBouncer. Docker-only aliases are forbidden.
+config:
+  API_PUBLIC_URL: https://agentic-testops.dinecodetalkers.com
+  CORS_ORIGINS: https://agentic-testops.dinecodetalkers.com
+  DEBUG: "false"
+  AWS_REGION: us-west-2
+  LLM_PROVIDER: bedrock
+  STORAGE_PROVIDER: s3
+  KEYCLOAK_URL: https://sso.dinecodetalkers.com
+  KEYCLOAK_INTERNAL_URL: https://sso.dinecodetalkers.com
+  KEYCLOAK_REALM: innonet
+  KEYCLOAK_CLIENT_ID: agentic-testops
+  KEYCLOAK_AUDIENCE: agentic-testops
+  POSTGRES_SERVER: postgres.dinecodetalkers.com
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: testops
+  POSTGRES_USER: testops_runtime
+  REDIS_HOST: testops-redis
+  REDIS_PORT: "6379"
+  GRPC_ENABLED: "true"
+  GRPC_HOST: 0.0.0.0
+  GRPC_PORT: "50051"
+
+ingress:
+  enabled: true
+  className: traefik
+  host: agentic-testops.dinecodetalkers.com
+  entryPoints: [web]
+  annotations: {}
+  tls: {enabled: false, secretName: ""}
+
+networkPolicy:
+  enabled: true
+
+podSecurityContext:
+  seccompProfile: {type: RuntimeDefault}
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+redisPodSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 999
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile: {type: RuntimeDefault}
+
+redisContainerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

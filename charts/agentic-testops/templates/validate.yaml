@@ -1,0 +1,15 @@
+{{- if not .Values.existingSecret.name -}}
+{{- fail "existingSecret.name is required; this chart never creates credentials" -}}
+{{- end -}}
+{{- if eq (index .Values.config "POSTGRES_SERVER" | toString | lower) "db" -}}
+{{- fail "config.POSTGRES_SERVER must use shared PgBouncer, not the Docker-only db alias" -}}
+{{- end -}}
+{{- if ne (index .Values.config "POSTGRES_SERVER" | toString | lower) "postgres.dinecodetalkers.com" -}}
+{{- fail "config.POSTGRES_SERVER must use postgres.dinecodetalkers.com through shared PgBouncer" -}}
+{{- end -}}
+{{- if eq (index .Values.config "REDIS_HOST" | toString | lower) "redis" -}}
+{{- fail "config.REDIS_HOST must use the in-cluster TestOps Redis service, not the shared Docker alias" -}}
+{{- end -}}
+{{- if not .Values.ingress.host -}}
+{{- fail "ingress.host is required" -}}
+{{- end -}}

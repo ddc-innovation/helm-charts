@@ -1,0 +1,13 @@
+Agentic TestOps chart rendered successfully.
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+HTTP: https://{{ .Values.ingress.host }}
+gRPC service: {{ include "agentic-testops.componentName" (dict "root" . "component" "api") }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.api.ports.grpc }}
+
+Before deployment:
+  1. Publish immutable API, worker, Flower, and Redis images to Harbor.
+  2. Create {{ .Values.existingSecret.name }} and the Harbor pull Secret from Vault.
+  3. Prepare the centralized testops database and testops_runtime role through PgBouncer.
+  4. Rehearse and verify the PostgreSQL 16 to 19 data copy.
+  5. Drain the old Celery queue before starting the dedicated in-cluster Redis.

@@ -1,0 +1,17 @@
+apiVersion: v2
+name: agentic-testops
+description: >-
+  Agentic TestOps API, Celery workers, Flower, and Redis for Rancher/RKE2.
+  PostgreSQL is external and credentials come from a pre-existing Secret.
+type: application
+version: 0.1.0
+appVersion: "migration-candidate"
+kubeVersion: ">=1.25.0-0"
+home: https://agentic-testops.dinecodetalkers.com
+keywords:
+  - agentic-testops
+  - fastapi
+  - grpc
+  - celery
+  - flower
+  - redis
