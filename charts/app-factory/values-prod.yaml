@@ -1,10 +1,17 @@
-# Production overlay. Immutable image digests and the Rancher-reachable
-# TestOps endpoint are supplied by the deployment ActionFlow.
+# Production overlay. Images are pinned to the reviewed Harbor artifacts.
 api:
   replicas: 1
+  image:
+    digest: sha256:44cc3fb746fed1bcba5a6229a6afb0aa717c3d3b7502705d653c4428957ce180
 
 worker:
   replicas: 1
+  image:
+    digest: sha256:3384cd193d6111baa1fdb6e69dd194f21ab852c0784e3a0dfa7f1a0a363f36a5
+
+redis:
+  image:
+    digest: sha256:d6d5ee5b4daa901c73eeb8d61a1565e9d2d327a7dd72f243eb6a4fbb9c81be7d
 
 ingress:
   enabled: true
@@ -14,3 +21,4 @@ config:
   APP_ENV: production
   APP_DEBUG: "false"
   RUN_MIGRATIONS: "false"
+  TESTOPS_ENDPOINT: dns:///testops-api.testops.svc.cluster.local:50051
