@@ -1,0 +1,13 @@
+App Factory chart rendered successfully.
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Ingress: https://{{ .Values.ingress.host }}
+
+This chart does not create credentials or PostgreSQL. Before deployment:
+  1. Push immutable API, worker, and Redis images to Harbor and set digests.
+  2. Create {{ .Values.existingSecret.name }} from Vault in this namespace.
+  3. Install pgvector on the centralized PostgreSQL host, create the app role
+     and database, import the reviewed dump, and verify TLS/connectivity.
+  4. Replace the Docker-only TestOps endpoint with a Rancher-reachable address.
+  5. Keep the existing shared PostgreSQL container running for its other users.

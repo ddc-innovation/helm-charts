@@ -1,0 +1,34 @@
+# Production overlay. Images are pinned to the reviewed Harbor artifacts.
+api:
+  replicas: 2
+  podAntiAffinity:
+    # Prefer separate worker nodes while still allowing scheduling during a
+    # one-node maintenance window.
+    enabled: true
+  image:
+    digest: sha256:44cc3fb746fed1bcba5a6229a6afb0aa717c3d3b7502705d653c4428957ce180
+  uploads:
+    persistence:
+      # Longhorn serves RWX through its share-manager/NFSv4.1 path. Start with
+      # two API replicas and retain the pre-RWX claim separately for rollback.
+      accessMode: ReadWriteMany
+      claimNameSuffix: uploads-rwx
+
+worker:
+  replicas: 1
+  image:
+    digest: sha256:3384cd193d6111baa1fdb6e69dd194f21ab852c0784e3a0dfa7f1a0a363f36a5
+
+redis:
+  image:
+    digest: sha256:d6d5ee5b4daa901c73eeb8d61a1565e9d2d327a7dd72f243eb6a4fbb9c81be7d
+
+ingress:
+  enabled: true
+  host: app-factory.dinecodetalkers.com
+
+config:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  RUN_MIGRATIONS: "false"
+  TESTOPS_ENDPOINT: dns:///testops-api.testops.svc.cluster.local:50051

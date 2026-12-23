@@ -1,0 +1,15 @@
+{{- if not .Values.existingSecret.name -}}
+{{- fail "existingSecret.name is required; this chart never creates credentials" -}}
+{{- end -}}
+{{- if not (index .Values.config "TESTOPS_ENDPOINT") -}}
+{{- fail "config.TESTOPS_ENDPOINT is required and must be reachable from Rancher; the Docker-only http://api:50051 value is invalid" -}}
+{{- end -}}
+{{- if eq (index .Values.config "RUN_MIGRATIONS" | toString | lower) "true" -}}
+{{- fail "config.RUN_MIGRATIONS must remain false; database migration is a separate guarded operation" -}}
+{{- end -}}
+{{- if and .Values.api.uploads.persistence.enabled (eq .Values.api.uploads.persistence.accessMode "ReadWriteOnce") (gt (int .Values.api.replicas) 1) -}}
+{{- fail "api.replicas must be 1 while uploads uses ReadWriteOnce; move uploads fully to object storage or select reviewed RWX storage before scaling" -}}
+{{- end -}}
+{{- if not .Values.ingress.host -}}
+{{- fail "ingress.host is required" -}}
+{{- end -}}
