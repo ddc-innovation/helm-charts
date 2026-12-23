@@ -31,11 +31,6 @@ api:
     repository: harbor.dinecodetalkers.com/app-factory/api
     digest: ""
     pullPolicy: IfNotPresent
-  frontend:
-    runtimeOriginReplacement:
-      enabled: false
-      sourceOrigin: ""
-      targetOrigin: ""
   service:
     port: 8000
   containerPort: 8000
