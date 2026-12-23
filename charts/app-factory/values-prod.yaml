@@ -3,6 +3,11 @@ api:
   replicas: 1
   image:
     digest: sha256:44cc3fb746fed1bcba5a6229a6afb0aa717c3d3b7502705d653c4428957ce180
+  uploads:
+    persistence:
+      # Longhorn serves RWX through its share-manager/NFSv4.1 path. Start with
+      # one API replica, then this access mode permits reviewed horizontal scale.
+      accessMode: ReadWriteMany
 
 worker:
   replicas: 1
