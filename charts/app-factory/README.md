@@ -21,6 +21,8 @@ a Secret, runs a database migration, or deploys PostgreSQL.
   overlay creates a distinct `uploads-rwx` `ReadWriteMany` claim; Longhorn
   implements that mode through its share-manager NFSv4.1 path. The initial
   deployment runs two API replicas with preferred cross-node anti-affinity.
+  For an upgrade from the original RWO claim, set
+  `api.uploads.persistence.retainLegacyClaim=true` to retain it for recovery.
 - Redis contained a small amount of transient state. Perform a queue drain or
   an explicit Redis transfer decision at cutover.
 - App Factory already uses centralized INNONET Keycloak; this migration does

@@ -129,3 +129,22 @@ spec:
     requests:
       storage: {{ .Values.api.uploads.persistence.size | quote }}
 {{- end }}
+{{- if and .Values.api.uploads.persistence.retainLegacyClaim (ne $uploadsClaimName (printf "%s-uploads" $name)) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-uploads
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    {{- include "app-factory.componentLabels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+{{- end }}
