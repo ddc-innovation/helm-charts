@@ -39,3 +39,14 @@ charts:
       config.TESTOPS_ENDPOINT: dns:///testops-api.testops.svc.cluster.local:50051
     tests:
       - [bash, charts/app-factory/ci/check.sh]
+  agentic-testops:
+    path: charts/agentic-testops
+    namespace: testops
+    bump: patch
+    set:
+      api.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      worker.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      flower.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      redis.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    tests:
+      - [bash, charts/agentic-testops/ci/check.sh]

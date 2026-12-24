@@ -1,0 +1,80 @@
+{{- if .Values.flower.enabled }}
+{{- $name := include "agentic-testops.componentName" (dict "root" . "component" "flower") -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "agentic-testops.componentLabels" (dict "root" . "component" "flower") | nindent 4 }}
+spec:
+  replicas: {{ .Values.flower.replicas }}
+  selector:
+    matchLabels:
+      {{- include "agentic-testops.componentSelectorLabels" (dict "root" . "component" "flower") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agentic-testops.componentLabels" (dict "root" . "component" "flower") | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "agentic-testops.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      {{- include "agentic-testops.imagePullSecrets" . | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: flower
+          image: {{ include "agentic-testops.image" (dict "component" "flower" "image" .Values.flower.image) | quote }}
+          imagePullPolicy: {{ .Values.flower.image.pullPolicy }}
+          command:
+            {{- toYaml .Values.flower.command | nindent 12 }}
+          args:
+            {{- toYaml .Values.flower.args | nindent 12 }}
+          env:
+            - name: CELERY_BROKER_URL
+              value: {{ printf "redis://%s-redis:%v/0" (include "agentic-testops.fullname" .) .Values.redis.service.port | quote }}
+            - name: FLOWER_PORT
+              value: {{ .Values.flower.service.port | quote }}
+          ports:
+            - {name: http, containerPort: {{ .Values.flower.service.port }}, protocol: TCP}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.flower.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          {{- if .Values.flower.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ $name }}-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "agentic-testops.componentSelectorLabels" (dict "root" . "component" "flower") | nindent 4 }}
+  ports:
+    - {name: http, port: {{ .Values.flower.service.port }}, targetPort: http}
+{{- if .Values.flower.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-data
+  namespace: {{ .Release.Namespace }}
+spec:
+  accessModes: [{{ .Values.flower.persistence.accessMode }}]
+  storageClassName: {{ .Values.flower.persistence.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.flower.persistence.size | quote }}
+{{- end }}
+{{- end }}

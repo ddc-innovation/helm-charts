@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["api", "worker", "flower", "redis", "existingSecret", "config", "ingress"],
+  "properties": {
+    "api": {"$ref": "#/$defs/workload"},
+    "worker": {"$ref": "#/$defs/workload"},
+    "flower": {"$ref": "#/$defs/workload"},
+    "redis": {
+      "type": "object",
+      "required": ["image"],
+      "properties": {"image": {"$ref": "#/$defs/image"}}
+    },
+    "existingSecret": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {"name": {"type": "string", "minLength": 1}}
+    },
+    "config": {
+      "type": "object",
+      "required": ["POSTGRES_SERVER", "POSTGRES_DB", "POSTGRES_USER", "REDIS_HOST"],
+      "additionalProperties": {"type": ["string", "number", "boolean"]}
+    },
+    "ingress": {
+      "type": "object",
+      "required": ["host"],
+      "properties": {"host": {"type": "string", "minLength": 1}}
+    }
+  },
+  "$defs": {
+    "workload": {
+      "type": "object",
+      "required": ["replicas", "image"],
+      "properties": {
+        "replicas": {"type": "integer", "minimum": 1},
+        "image": {"$ref": "#/$defs/image"}
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": ["repository", "digest", "pullPolicy"],
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "pullPolicy": {"type": "string", "enum": ["Always", "IfNotPresent", "Never"]}
+      }
+    }
+  }
+}

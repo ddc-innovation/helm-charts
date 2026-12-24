@@ -1,0 +1,32 @@
+# Production overlay. Digests are populated after the reviewed Harbor flow.
+fullnameOverride: testops
+
+api:
+  replicas: 2
+  image:
+    digest: sha256:3aed22440dbcc0034d41a91219dcae6c5938d4116782c123d9e35f6ac6795651
+
+worker:
+  replicas: 2
+  image:
+    digest: sha256:9ff574413c176fde33216f20fb767001d4ebaa92a927cac0ac4fe2b39a662dc9
+
+flower:
+  image:
+    digest: sha256:a7ded9d1eb3f983ea4c67cf7e9c804ee8e48ceb86845e0de20367a77f57e7b9f
+
+redis:
+  image:
+    digest: sha256:d6d5ee5b4daa901c73eeb8d61a1565e9d2d327a7dd72f243eb6a4fbb9c81be7d
+
+ingress:
+  host: agentic-testops.dinecodetalkers.com
+
+config:
+  DEBUG: "false"
+  POSTGRES_SERVER: postgres.dinecodetalkers.com
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: testops
+  POSTGRES_USER: testops_runtime
+  REDIS_HOST: testops-redis
+  REDIS_PORT: "6379"
