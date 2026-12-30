@@ -22,7 +22,11 @@ Production digests published by the guarded migration flow:
 - Redis: `sha256:d6d5ee5b4daa901c73eeb8d61a1565e9d2d327a7dd72f243eb6a4fbb9c81be7d`
 
 The chart creates no Secret and no PostgreSQL workload. Images must be pinned
-by immutable Harbor digest.
+by immutable Harbor digest. The build flow tags both API and worker images with
+`v<version>` from the TestOps source `pyproject.toml`. The release flow sets
+`api.image.tag` and `worker.image.tag` to that version and retains the verified
+digests, rendering `repository:v<version>@sha256:<digest>`. Flower and Redis
+remain on their existing digest references.
 
 The API service exposes HTTP `8000` and gRPC `50051`. With the production
 release name and namespace, App Factory uses
@@ -42,6 +46,9 @@ the source `postgres` superuser credential in Kubernetes.
 
 Database schema/data migration is a separate guarded ActionFlow. The chart
 does not run migrations from API pods.
+
+`config.LLM_INCLUDE_TEMPERATURE` defaults to `"false"`. The shared ConfigMap
+supplies it to both the API and worker Deployments.
 
 ## Redis contract
 
@@ -69,6 +76,8 @@ helm lint charts/agentic-testops \
   -f charts/agentic-testops/values-prod.yaml \
   --set-string api.image.digest="$digest" \
   --set-string worker.image.digest="$digest" \
+  --set-string api.image.tag=v0.1.0 \
+  --set-string worker.image.tag=v0.1.0 \
   --set-string flower.image.digest="$digest" \
   --set-string redis.image.digest="$digest"
 
