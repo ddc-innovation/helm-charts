@@ -42,4 +42,6 @@ grep -q 'storageClassName: "longhorn"' "$rendered"
 grep -q 'harbor.dinecodetalkers.com/revops/api@sha256:' "$rendered"
 grep -q 'harbor.dinecodetalkers.com/revops/web@sha256:' "$rendered"
 grep -q 'name: harbor-revops-pull' "$rendered"
+grep -A1 'name: CaptureIntelligence__Enabled' "$rendered" | grep -q 'value: "false"'
+grep -A1 'name: StackAI__Enabled' "$rendered" | grep -q 'value: "false"'
 echo 'RevOps chart validation passed.'

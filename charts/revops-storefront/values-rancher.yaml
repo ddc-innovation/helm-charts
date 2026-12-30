@@ -16,6 +16,7 @@ api:
     SharePoint__TenantHost: dinedevcorp.sharepoint.com
     # Keep the Docker workers active until the traffic switch.
     StackAI__Enabled: "false"
+    CaptureIntelligence__Enabled: "false"
 web:
   image:
     repository: harbor.dinecodetalkers.com/revops/web

@@ -35,8 +35,8 @@ configuration. The certificate Secret must contain `revops-api.pfx`.
 For a migration, copy the Docker Data Protection key ring into an existing
 Longhorn claim before starting the API. Use the same public hostname and OIDC
 settings baked into the web image. During parallel validation, leave the Rancher
-StackAI workers disabled. After the Docker workers stop, enable StackAI on
-Rancher with the existing token and settings in the API Secret.
+StackAI and Capture Intelligence workers disabled. After the Docker API stops,
+enable both on Rancher with the existing token and settings in the API Secret.
 
 ```bash
 helm upgrade --install revops charts/revops-storefront --namespace revops \
@@ -49,6 +49,8 @@ helm upgrade --install revops charts/revops-storefront --namespace revops \
 pfSense terminates HTTPS on 443 and forwards HTTP to the Traefik workers on
 port 80 with the original Host header and `X-Forwarded-Proto: https`. The web
 service listens on port 80 and proxies requests to the internal `api:8080`.
+For the Innonet release, use the RevOps Rancher migration workflow in
+`digin-automation` to publish the Docker images, deploy and activate workers.
 
 ## EKS prerequisites
 
