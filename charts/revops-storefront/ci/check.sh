@@ -33,4 +33,15 @@ if helm template revops "$chart_dir" -f "$chart_dir/values-render.yaml" \
   exit 1
 fi
 
+helm template revops "$chart_dir" --namespace revops \
+  -f "$chart_dir/values-rancher.yaml" --set deployment.enabled=true \
+  --set-string api.image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+  --set-string web.image.digest=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb > "$rendered"
+grep -q 'ingressClassName: "traefik"' "$rendered"
+grep -q 'storageClassName: "longhorn"' "$rendered"
+grep -q 'harbor.dinecodetalkers.com/revops/api@sha256:' "$rendered"
+grep -q 'harbor.dinecodetalkers.com/revops/web@sha256:' "$rendered"
+grep -q 'name: harbor-revops-pull' "$rendered"
+grep -A1 'name: CaptureIntelligence__Enabled' "$rendered" | grep -q 'value: "false"'
+grep -A1 'name: StackAI__Enabled' "$rendered" | grep -q 'value: "false"'
 echo 'RevOps chart validation passed.'

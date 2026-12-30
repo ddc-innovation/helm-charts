@@ -2,7 +2,7 @@
 
 This chart converts the production `docker-compose.yml` in
 `ddc-innovation/revops-storefront` to Kubernetes workloads. It deploys the
-ASP.NET Core API and the Nginx/React web image, using **external RDS MySQL**.
+ASP.NET Core API and the Nginx/React web image, using **external MySQL**.
 It does not install MySQL, Redis, Keycloak, or AWS infrastructure.
 
 ## Compose to Kubernetes mapping
@@ -23,7 +23,36 @@ Its `SHAREPOINT_TENANT_HOST` is derived from
 `api.env.SharePoint__TenantHost`, matching the Compose behavior; the chart
 uses `sharepoint.invalid` while that setting is empty.
 
-## Prerequisites
+## Rancher on Innonet
+
+Use `values-rancher.yaml` for the existing Innonet MySQL database, Harbor and
+Longhorn. The default values and EKS instructions below remain available for AWS.
+Use the dedicated `revops` namespace. Provision `harbor-revops-pull`,
+`revops-api-credentials` and `revops-sharepoint` outside Helm. The API Secret
+must include the existing MySQL connection string, public ID salt and SharePoint
+configuration. The certificate Secret must contain `revops-api.pfx`.
+
+For a migration, copy the Docker Data Protection key ring into an existing
+Longhorn claim before starting the API. Use the same public hostname and OIDC
+settings baked into the web image. During parallel validation, leave the Rancher
+StackAI and Capture Intelligence workers disabled. After the Docker API stops,
+enable both on Rancher with the existing token and settings in the API Secret.
+
+```bash
+helm upgrade --install revops charts/revops-storefront --namespace revops \
+  -f charts/revops-storefront/values-rancher.yaml \
+  --set deployment.enabled=true --set api.keyRing.existingClaim=revops-keys \
+  --set-string api.image.digest="$API_DIGEST" --set-string web.image.digest="$WEB_DIGEST" \
+  --wait --timeout 10m
+```
+
+pfSense terminates HTTPS on 443 and forwards HTTP to the Traefik workers on
+port 80 with the original Host header and `X-Forwarded-Proto: https`. The web
+service listens on port 80 and proxies requests to the internal `api:8080`.
+For the Innonet release, use the RevOps Rancher migration workflow in
+`digin-automation` to publish the Docker images, deploy and activate workers.
+
+## EKS prerequisites
 
 1. Provision RDS MySQL and migrate the `revops` schema. The app also reads
    `ddc.subsidiaries` through `revops.subsidiaries`; provide that table/view and

@@ -1,0 +1,30 @@
+# Innonet RKE2. Supply both image digests and the existing Secrets before enabling deployment.
+fullnameOverride: revops
+imagePullSecrets:
+  - name: harbor-revops-pull
+api:
+  image:
+    repository: harbor.dinecodetalkers.com/revops/api
+  keyRing:
+    storageClassName: longhorn
+  sharePointCertificate:
+    existingSecret: revops-sharepoint
+  env:
+    Oidc__Authority: https://sso.dinecodetalkers.com/realms/innonet
+    Cors__AllowedOrigins__0: https://revops.dinecodetalkers.com
+    SharePoint__Enabled: "true"
+    SharePoint__TenantHost: dinedevcorp.sharepoint.com
+    # Keep the Docker workers active until the traffic switch.
+    StackAI__Enabled: "false"
+    CaptureIntelligence__Enabled: "false"
+web:
+  image:
+    repository: harbor.dinecodetalkers.com/revops/web
+  env:
+    KEYCLOAK_ORIGIN: https://sso.dinecodetalkers.com
+ingress:
+  enabled: true
+  className: traefik
+  host: revops.dinecodetalkers.com
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
