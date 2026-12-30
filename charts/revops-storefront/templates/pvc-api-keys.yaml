@@ -1,0 +1,19 @@
+{{- if and .Values.deployment.enabled .Values.api.keyRing.createClaim (not .Values.api.keyRing.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "revops.keyRingClaim" . }}
+  labels:
+    {{- include "revops.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    {{- toYaml .Values.api.keyRing.accessModes | nindent 4 }}
+  {{- with .Values.api.keyRing.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.api.keyRing.size | quote }}
+{{- end }}

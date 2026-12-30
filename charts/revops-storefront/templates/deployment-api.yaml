@@ -1,0 +1,91 @@
+{{- if .Values.deployment.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "revops.fullname" . }}-api
+  labels:
+    {{- include "revops.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  strategy:
+    {{- if eq (int .Values.api.replicaCount) 1 }}
+    type: Recreate
+    {{- else }}
+    type: RollingUpdate
+    {{- end }}
+  selector:
+    matchLabels:
+      {{- include "revops.apiSelector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "revops.apiSelector" . | nindent 8 }}
+      {{- with .Values.api.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "revops.apiServiceAccount" . }}
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        fsGroup: 10001
+      terminationGracePeriodSeconds: {{ .Values.api.terminationGracePeriodSeconds }}
+      containers:
+        - name: api
+          image: {{ include "revops.apiImage" . | quote }}
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+          ports:
+            - {name: http, containerPort: 8080, protocol: TCP}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.api.existingSecret }}
+          env:
+            {{- range $key, $value := .Values.api.env }}
+            - name: {{ $key }}
+              value: {{ $value | toString | quote }}
+            {{- end }}
+            - name: DataProtection__KeyRingPath
+              value: {{ .Values.api.keyRing.mountPath | quote }}
+            {{- if .Values.api.sharePointCertificate.existingSecret }}
+            - name: SharePoint__ClientCertificatePath
+              value: /app/secrets/revops-api.pfx
+            {{- end }}
+          volumeMounts:
+            - name: key-ring
+              mountPath: {{ .Values.api.keyRing.mountPath | quote }}
+            {{- if .Values.api.sharePointCertificate.existingSecret }}
+            - name: sharepoint-certificate
+              mountPath: /app/secrets/revops-api.pfx
+              subPath: {{ .Values.api.sharePointCertificate.key }}
+              readOnly: true
+            {{- end }}
+          startupProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+      volumes:
+        - name: key-ring
+          persistentVolumeClaim:
+            claimName: {{ include "revops.keyRingClaim" . }}
+        {{- if .Values.api.sharePointCertificate.existingSecret }}
+        - name: sharepoint-certificate
+          secret:
+            secretName: {{ .Values.api.sharePointCertificate.existingSecret }}
+        {{- end }}
+{{- end }}

@@ -15,6 +15,7 @@ helm-charts/
     data-flow/
     test-ops/
     app-factory/
+    revops-storefront/
   scripts/
   .github/
     workflows/
@@ -30,6 +31,7 @@ helm-charts/
 | `data-flow` | Data Flow accelerator chart. Intended for Apache NiFi based ingestion and movement patterns. |
 | `test-ops` | Test operations chart. Intended for test automation and validation workloads. |
 | `app-factory` | Application Factory chart. Intended for application build, deployment, and developer enablement workloads. |
+| `revops-storefront` | RevOps web/API chart for Kubernetes with external RDS MySQL and ECR images. See [chart guide](charts/revops-storefront/README.md). |
 
 ## Prerequisites
 

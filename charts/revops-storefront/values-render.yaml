@@ -1,0 +1,21 @@
+# Render-only example. Replace every example.invalid value before deploying.
+deployment:
+  enabled: true
+api:
+  image:
+    repository: example.invalid/revops-api
+    tag: example
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  env:
+    Oidc__Authority: https://sso.example.invalid/realms/dev
+    Cors__AllowedOrigins__0: https://revops.example.invalid
+web:
+  image:
+    repository: example.invalid/revops-web
+    tag: example
+    digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  env:
+    KEYCLOAK_ORIGIN: https://sso.example.invalid
+ingress:
+  enabled: true
+  host: revops.example.invalid

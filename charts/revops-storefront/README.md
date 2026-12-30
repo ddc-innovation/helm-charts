@@ -1,0 +1,115 @@
+# RevOps Storefront Helm chart
+
+This chart converts the production `docker-compose.yml` in
+`ddc-innovation/revops-storefront` to Kubernetes workloads. It deploys the
+ASP.NET Core API and the Nginx/React web image, using **external RDS MySQL**.
+It does not install MySQL, Redis, Keycloak, or AWS infrastructure.
+
+## Compose to Kubernetes mapping
+
+| Compose resource | Chart resource |
+| --- | --- |
+| `api` image (port 8080) | API Deployment, ClusterIP Service `api`, ServiceAccount |
+| `web` image (port 80) | Web Deployment and ClusterIP Service |
+| `revops-dataprotection` volume | Retained PVC or an existing PVC for `/var/cache/revops-dataprotection` |
+| `.env` | Non-secret `api.env` / `web.env` plus an existing API Secret |
+| web host port 80 | Optional Ingress to the web Service |
+
+The current web image proxies `/api/` and `/health/` to **`api:8080`**. The API
+Service therefore has that fixed name and port. Install one RevOps release in a
+dedicated namespace; another `api` Service in that namespace would collide.
+The web image serves the SPA and renders its CSP template at container start.
+Its `SHAREPOINT_TENANT_HOST` is derived from
+`api.env.SharePoint__TenantHost`, matching the Compose behavior; the chart
+uses `sharepoint.invalid` while that setting is empty.
+
+## Prerequisites
+
+1. Provision RDS MySQL and migrate the `revops` schema. The app also reads
+   `ddc.subsidiaries` through `revops.subsidiaries`; provide that table/view and
+   the required SELECT grant on the target RDS instance before rollout. The
+   production source requires MySQL 8.4 compatibility. Run the schema migration
+   once before updating the application, as required by the source release
+   runbook. Do not enable development schema auto-creation in AWS.
+2. Build both images from the **repository root** as Docker context, using
+   `backend/Dockerfile` and `frontend/Dockerfile`. Push to ECR and set the
+   repository, tag and digest of each image in values.
+3. Build the web image with the right `VITE_OIDC_AUTHORITY`,
+   `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_REDIRECT_URI`, `VITE_API_MODE=http`, and
+   `VITE_API_BASE_URL=/api/v1` args. The optional `VITE_ENTRA_*` and
+   `VITE_PARTNER_APP_URL` settings are also build-time args. Changing Helm
+   runtime environment variables does **not** change the compiled SPA.
+4. Create `api.existingSecret` outside this chart. It must have
+   `ConnectionStrings__RevOps` (RDS endpoint, `revops` DB, TLS-enabled connection)
+   and `RevOps__PublicIdPrefixSalt`. Add `StackAI__ApiToken` only when its
+   integration is enabled, and certificate credentials only when SharePoint is
+   enabled. Do not commit a values file containing these values.
+5. Configure the exact Keycloak API audience, SPA callback and public origin for
+   this environment. Give the API network access to RDS and to its external
+   integrations. The browser must reach Keycloak.
+6. For EKS Auto Mode, create an ALB `IngressClass` / `IngressClassParams` and
+   configure certificate, subnets and DNS outside this chart. Set
+   `ingress.className` to the class name you created.
+
+The API's `IDistributedCache` currently uses a **MySQL table**. ElastiCache is
+not a prerequisite for this chart. Moving that cache to ElastiCache would be a
+separate application change.
+
+## Data Protection keys and replicas
+
+The API stores ASP.NET Data Protection keys in
+`/var/cache/revops-dataprotection`. These keys protect saved Graph tokens and
+sign paging cursors. The chart defaults to one API replica and a retained
+ReadWriteOnce PVC; a single-replica rollout uses `Recreate` to avoid competing
+mounts. Select an EKS Auto Mode compatible StorageClass or supply an existing
+claim. Retain and back up the key ring alongside the database.
+
+To use more than one API replica, supply an **existing, tested ReadWriteMany
+claim** shared by every replica and set `api.keyRing.multiReplicaShared=true`.
+The chart refuses a multi-replica render without those settings. Test key
+continuity across rollouts before increasing replicas. The source application
+also runs long-lived StackAI workers inside API pods; keep `StackAI__Enabled=false`
+until shutdown/retry behavior has been exercised under rolling deployments.
+
+## Install
+
+`values-render.yaml` uses reserved example domains and exists only for render
+validation. Make a private environment-specific values file with real ECR image
+references and non-secret endpoints. Set `deployment.enabled=true` only after
+the prerequisites are ready. The chart does not create the API Secret.
+
+```bash
+helm lint charts/revops-storefront -f charts/revops-storefront/values-render.yaml
+helm template revops charts/revops-storefront \
+  --namespace revops-dev \
+  -f charts/revops-storefront/values-render.yaml
+
+helm upgrade --install revops charts/revops-storefront \
+  --namespace revops-dev --create-namespace \
+  -f /secure/path/values-revops-dev.yaml \
+  --wait --atomic
+```
+
+Set `api.serviceAccount.name` to the name used by the Sceptre-managed EKS Pod
+Identity association if the API uses AWS services. The chart creates the
+ServiceAccount but does not grant IAM permissions. AWS credentials should come
+from Pod Identity, not from static keys in the API Secret.
+
+## Release order
+
+Build and test both images; push them to ECR; back up and validate the RDS
+database; run the application's **schema migration** once with its own
+credentials and lock; deploy the chart using pinned image digests; check
+`/health/live`, `/health/ready`, an authenticated login, and an API database
+read. The readiness endpoint currently checks for a configured connection
+string, not a live RDS query, so the database read is an essential release gate.
+
+`backend/Migration.Dockerfile` and `docker-compose.migration.yml` package a
+Salesforce/TechnoMile **data import** CLI. They are not the routine schema
+migration step and are intentionally not a Helm pre-upgrade hook. Run that import
+separately only when its source files and cutover procedure are ready.
+
+The optional SharePoint PFX can be supplied with
+`api.sharePointCertificate.existingSecret`. Its Secret must contain the
+`api.sharePointCertificate.key` entry. The chart mounts it read-only at the
+path used by the source Compose file.

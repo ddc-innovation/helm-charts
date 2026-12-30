@@ -50,3 +50,9 @@ charts:
       redis.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     tests:
       - [bash, charts/agentic-testops/ci/check.sh]
+  revops-storefront:
+    path: charts/revops-storefront
+    namespace: revops-dev
+    bump: patch
+    tests:
+      - [bash, charts/revops-storefront/ci/check.sh]

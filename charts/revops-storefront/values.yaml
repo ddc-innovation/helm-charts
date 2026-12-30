@@ -1,0 +1,79 @@
+# Opt in only after the images, database, OIDC client and existing Secret are ready.
+deployment:
+  enabled: false
+
+nameOverride: ""
+fullnameOverride: ""
+imagePullSecrets: []
+
+api:
+  replicaCount: 1
+  image:
+    repository: ""
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  serviceAccount:
+    create: true
+    name: revops-api
+    annotations: {}
+  # Existing Secret must contain ConnectionStrings__RevOps and
+  # RevOps__PublicIdPrefixSalt. Add StackAI__ApiToken only when enabled.
+  existingSecret: revops-api-credentials
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    ASPNETCORE_URLS: "http://+:8080"
+    RevOps__AppEnvironment: Production
+    Oidc__Authority: ""
+    Oidc__Audience: revops-storefront-api
+    Oidc__RequireHttpsMetadata: "true"
+    Oidc__AllowDevelopmentAuthentication: "false"
+    Cors__AllowedOrigins__0: ""
+    StackAI__Enabled: "false"
+    SharePoint__Enabled: "false"
+  service:
+    port: 8080
+  keyRing:
+    # Single replica: use a persistent RWO PVC. Multiple replicas require a
+    # tested shared RWX claim and multiReplicaShared=true.
+    createClaim: true
+    existingClaim: ""
+    multiReplicaShared: false
+    storageClassName: ""
+    accessModes: [ReadWriteOnce]
+    size: 1Gi
+    mountPath: /var/cache/revops-dataprotection
+  sharePointCertificate:
+    existingSecret: ""
+    key: revops-api.pfx
+  podAnnotations: {}
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "2", memory: 2Gi}
+  terminationGracePeriodSeconds: 120
+
+web:
+  replicaCount: 1
+  image:
+    repository: ""
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  # VITE_* values are baked into the web image by CodeBuild. These runtime
+  # values only render the Nginx response header template.
+  env:
+    KEYCLOAK_ORIGIN: ""
+  service:
+    port: 80
+  podAnnotations: {}
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+
+ingress:
+  enabled: false
+  className: alb
+  annotations: {}
+  host: ""
+  path: /
+  pathType: Prefix
