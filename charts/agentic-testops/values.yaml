@@ -26,6 +26,7 @@ api:
   image:
     repository: harbor.dinecodetalkers.com/agentic-testops/api
     digest: ""
+    tag: ""
     pullPolicy: IfNotPresent
   args: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "2"]
   ports:
@@ -56,6 +57,7 @@ worker:
   image:
     repository: harbor.dinecodetalkers.com/agentic-testops/worker
     digest: ""
+    tag: ""
     pullPolicy: IfNotPresent
   command: [celery]
   args: [-A, app.tasks.celery_app, worker, -l, info, -c, "1", -Q, "file_processing,automation,git,default"]
@@ -105,6 +107,7 @@ config:
   API_PUBLIC_URL: https://agentic-testops.dinecodetalkers.com
   CORS_ORIGINS: https://agentic-testops.dinecodetalkers.com
   DEBUG: "false"
+  LLM_INCLUDE_TEMPERATURE: "false"
   AWS_REGION: us-west-2
   LLM_PROVIDER: bedrock
   STORAGE_PROVIDER: s3
