@@ -53,11 +53,19 @@ app.kubernetes.io/component: {{ .component }}
 
 {{- define "agentic-testops.image" -}}
 {{- $repository := required (printf "%s image repository is required" .component) .image.repository -}}
-{{- $digest := required (printf "%s image digest must pin an immutable sha256 digest" .component) .image.digest -}}
+{{- $digest := default "" .image.digest -}}
+{{- $tag := default "" .image.tag -}}
+{{- if $digest -}}
 {{- if not (regexMatch "^sha256:[a-f0-9]{64}$" $digest) -}}
 {{- fail (printf "%s image digest must match sha256:<64 lowercase hex characters>" .component) -}}
 {{- end -}}
 {{- printf "%s@%s" $repository $digest -}}
+{{- else -}}
+{{- if not (regexMatch "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$" $tag) -}}
+{{- fail (printf "%s image requires a valid tag when no digest is set" .component) -}}
+{{- end -}}
+{{- printf "%s:%s" $repository $tag -}}
+{{- end -}}
 {{- end }}
 
 {{- define "agentic-testops.imagePullSecrets" -}}
