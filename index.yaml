@@ -3,7 +3,27 @@ entries:
   agentic-testops:
   - apiVersion: v2
     appVersion: migration-candidate
-    created: "2026-12-30T01:42:42.252889039Z"
+    created: "2026-12-30T20:28:28.476136979Z"
+    description: Agentic TestOps API, Celery workers, Flower, and Redis for Rancher/RKE2.
+      PostgreSQL is external and credentials come from a pre-existing Secret.
+    digest: e9488bed95bccd6bb96b3c918c23bfefef6cecd49100b0dce04c187a4851591a
+    home: https://agentic-testops.dinecodetalkers.com
+    keywords:
+    - agentic-testops
+    - fastapi
+    - grpc
+    - celery
+    - flower
+    - redis
+    kubeVersion: '>=1.25.0-0'
+    name: agentic-testops
+    type: application
+    urls:
+    - https://ddc-innovation.github.io/helm-charts/agentic-testops-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
+    appVersion: migration-candidate
+    created: "2026-12-30T20:28:28.475243964Z"
     description: Agentic TestOps API, Celery workers, Flower, and Redis for Rancher/RKE2.
       PostgreSQL is external and credentials come from a pre-existing Secret.
     digest: 8d36c5f981dd033eb0db0d14bc81714ffa24bdf38b69e21baa7372d0583fe43f
@@ -24,7 +44,7 @@ entries:
   app-factory:
   - apiVersion: v2
     appVersion: migration-candidate
-    created: "2026-12-30T01:42:42.254596279Z"
+    created: "2026-12-30T20:28:28.47693176Z"
     description: App Factory API, Celery worker, and Redis for Rancher/RKE2. PostgreSQL
       is external and all credentials come from a pre-existing Kubernetes Secret.
     digest: 706e1afe4b0c2661524a7a66c68d7a3ca892ed1ea7ed90db7a99b3841017908f
@@ -43,7 +63,7 @@ entries:
   bdv:
   - apiVersion: v2
     appVersion: "372"
-    created: "2026-12-30T01:42:42.270105425Z"
+    created: "2026-12-30T20:28:28.490940131Z"
     description: BDV runtime and recoverable remote MySQL provisioning, with deployment
       evidence gates
     digest: 2517c0e1034c9a08d8d00de278531f6406487f8df0cf855f32188fd083153121
@@ -54,7 +74,7 @@ entries:
     version: 0.3.0
   - apiVersion: v2
     appVersion: "372"
-    created: "2026-12-30T01:42:42.265747415Z"
+    created: "2026-12-30T20:28:28.486342128Z"
     description: BDV runtime and recoverable remote MySQL provisioning, with deployment
       evidence gates
     digest: adfe63a7c2f16a1cf06203ace2b476326379ae798effe86a8afc66be408d6bba
@@ -65,7 +85,7 @@ entries:
     version: 0.2.0
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-30T01:42:42.261853432Z"
+    created: "2026-12-30T20:28:28.482441149Z"
     dependencies:
     - condition: minio.enabled
       name: minio
@@ -107,7 +127,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-30T01:42:42.276990542Z"
+    created: "2026-12-30T20:28:28.497513487Z"
     description: 'DDC Innovation Portfolio Management (DCIPM) — a .NET 9 API and a
       React/nginx web tier, deployed behind pfSense HAProxy and RKE2 Traefik.  TLS
       terminates OUTSIDE the cluster, so both workloads serve plain HTTP and the browser-facing
@@ -143,7 +163,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-30T01:42:42.275159497Z"
+    created: "2026-12-30T20:28:28.495359162Z"
     description: 'DDC Innovation Portfolio Management (DCIPM) — a .NET 9 API and a
       React/nginx web tier, deployed behind pfSense HAProxy and RKE2 Traefik.  TLS
       terminates OUTSIDE the cluster, so both workloads serve plain HTTP and the browser-facing
@@ -179,7 +199,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-30T01:42:42.273163895Z"
+    created: "2026-12-30T20:28:28.49276782Z"
     description: 'DDC Innovation Portfolio Management (DCIPM) — a .NET 9 API and a
       React/nginx web tier, deployed behind pfSense HAProxy and RKE2 Traefik.  TLS
       terminates OUTSIDE the cluster, so both workloads serve plain HTTP and the browser-facing
@@ -214,7 +234,7 @@ entries:
   ddc-pme:
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-30T01:42:42.278959985Z"
+    created: "2026-12-30T20:28:28.499504482Z"
     description: 'DDC PME (Project Management Engine): nginx-served React SPA, NestJS
       API and worker, Redis and an optional MinIO, wired to a REMOTE Percona MySQL
       and an external Keycloak. All credentials come from pre-existing Secrets created
@@ -233,7 +253,7 @@ entries:
   postfix-relay:
   - apiVersion: v2
     appVersion: 3.12-20260831-nonprod-unprivileged
-    created: "2026-12-30T01:42:42.279348601Z"
+    created: "2026-12-30T20:28:28.499897991Z"
     description: Non-root Postfix application alert relay for Exchange Online
     digest: 03bcd5a91dedde47ad09b1a7e9425ed9bdfd434d9c5151295fac5578d20de2e8
     name: postfix-relay
@@ -244,7 +264,7 @@ entries:
   revops-storefront:
   - apiVersion: v2
     appVersion: migration-candidate
-    created: "2026-12-30T01:42:42.2798127Z"
+    created: "2026-12-30T20:28:28.500358094Z"
     description: RevOps web and API workloads for an external MySQL database
     digest: aa619497b5922698c5ef87da6ae40d2ead94c87051fc5478c18ba9717cb541ca
     name: revops-storefront
@@ -252,4 +272,4 @@ entries:
     urls:
     - https://ddc-innovation.github.io/helm-charts/revops-storefront-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-30T01:42:42.251281583Z"
+generated: "2026-12-30T20:28:28.474239459Z"
