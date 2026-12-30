@@ -3,7 +3,7 @@ entries:
   agentic-testops:
   - apiVersion: v2
     appVersion: migration-candidate
-    created: "2026-12-24T02:46:08.684716578Z"
+    created: "2026-12-30T01:42:42.252889039Z"
     description: Agentic TestOps API, Celery workers, Flower, and Redis for Rancher/RKE2.
       PostgreSQL is external and credentials come from a pre-existing Secret.
     digest: 8d36c5f981dd033eb0db0d14bc81714ffa24bdf38b69e21baa7372d0583fe43f
@@ -24,7 +24,7 @@ entries:
   app-factory:
   - apiVersion: v2
     appVersion: migration-candidate
-    created: "2026-12-24T02:46:08.685573506Z"
+    created: "2026-12-30T01:42:42.254596279Z"
     description: App Factory API, Celery worker, and Redis for Rancher/RKE2. PostgreSQL
       is external and all credentials come from a pre-existing Kubernetes Secret.
     digest: 706e1afe4b0c2661524a7a66c68d7a3ca892ed1ea7ed90db7a99b3841017908f
@@ -43,7 +43,7 @@ entries:
   bdv:
   - apiVersion: v2
     appVersion: "372"
-    created: "2026-12-24T02:46:08.698488065Z"
+    created: "2026-12-30T01:42:42.270105425Z"
     description: BDV runtime and recoverable remote MySQL provisioning, with deployment
       evidence gates
     digest: 2517c0e1034c9a08d8d00de278531f6406487f8df0cf855f32188fd083153121
@@ -54,7 +54,7 @@ entries:
     version: 0.3.0
   - apiVersion: v2
     appVersion: "372"
-    created: "2026-12-24T02:46:08.694810673Z"
+    created: "2026-12-30T01:42:42.265747415Z"
     description: BDV runtime and recoverable remote MySQL provisioning, with deployment
       evidence gates
     digest: adfe63a7c2f16a1cf06203ace2b476326379ae798effe86a8afc66be408d6bba
@@ -65,7 +65,7 @@ entries:
     version: 0.2.0
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-24T02:46:08.691047824Z"
+    created: "2026-12-30T01:42:42.261853432Z"
     dependencies:
     - condition: minio.enabled
       name: minio
@@ -107,7 +107,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-24T02:46:08.704899098Z"
+    created: "2026-12-30T01:42:42.276990542Z"
     description: 'DDC Innovation Portfolio Management (DCIPM) — a .NET 9 API and a
       React/nginx web tier, deployed behind pfSense HAProxy and RKE2 Traefik.  TLS
       terminates OUTSIDE the cluster, so both workloads serve plain HTTP and the browser-facing
@@ -143,7 +143,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-24T02:46:08.703311082Z"
+    created: "2026-12-30T01:42:42.275159497Z"
     description: 'DDC Innovation Portfolio Management (DCIPM) — a .NET 9 API and a
       React/nginx web tier, deployed behind pfSense HAProxy and RKE2 Traefik.  TLS
       terminates OUTSIDE the cluster, so both workloads serve plain HTTP and the browser-facing
@@ -179,7 +179,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-24T02:46:08.700148406Z"
+    created: "2026-12-30T01:42:42.273163895Z"
     description: 'DDC Innovation Portfolio Management (DCIPM) — a .NET 9 API and a
       React/nginx web tier, deployed behind pfSense HAProxy and RKE2 Traefik.  TLS
       terminates OUTSIDE the cluster, so both workloads serve plain HTTP and the browser-facing
@@ -214,7 +214,7 @@ entries:
   ddc-pme:
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-24T02:46:08.706665388Z"
+    created: "2026-12-30T01:42:42.278959985Z"
     description: 'DDC PME (Project Management Engine): nginx-served React SPA, NestJS
       API and worker, Redis and an optional MinIO, wired to a REMOTE Percona MySQL
       and an external Keycloak. All credentials come from pre-existing Secrets created
@@ -233,7 +233,7 @@ entries:
   postfix-relay:
   - apiVersion: v2
     appVersion: 3.12-20260831-nonprod-unprivileged
-    created: "2026-12-24T02:46:08.706993687Z"
+    created: "2026-12-30T01:42:42.279348601Z"
     description: Non-root Postfix application alert relay for Exchange Online
     digest: 03bcd5a91dedde47ad09b1a7e9425ed9bdfd434d9c5151295fac5578d20de2e8
     name: postfix-relay
@@ -241,4 +241,15 @@ entries:
     urls:
     - https://ddc-innovation.github.io/helm-charts/postfix-relay-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T02:46:08.683821913Z"
+  revops-storefront:
+  - apiVersion: v2
+    appVersion: migration-candidate
+    created: "2026-12-30T01:42:42.2798127Z"
+    description: RevOps web and API workloads for an external MySQL database
+    digest: aa619497b5922698c5ef87da6ae40d2ead94c87051fc5478c18ba9717cb541ca
+    name: revops-storefront
+    type: application
+    urls:
+    - https://ddc-innovation.github.io/helm-charts/revops-storefront-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-30T01:42:42.251281583Z"
