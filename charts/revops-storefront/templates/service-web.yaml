@@ -1,0 +1,17 @@
+{{- if .Values.deployment.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "revops.fullname" . }}-web
+  labels:
+    {{- include "revops.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .Values.web.service.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "revops.webSelector" . | nindent 4 }}
+{{- end }}
