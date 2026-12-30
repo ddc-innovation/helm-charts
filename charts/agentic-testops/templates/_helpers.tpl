@@ -57,7 +57,15 @@ app.kubernetes.io/component: {{ .component }}
 {{- if not (regexMatch "^sha256:[a-f0-9]{64}$" $digest) -}}
 {{- fail (printf "%s image digest must match sha256:<64 lowercase hex characters>" .component) -}}
 {{- end -}}
+{{- $tag := default "" .image.tag -}}
+{{- if $tag -}}
+{{- if not (regexMatch "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$" $tag) -}}
+{{- fail (printf "%s image tag is invalid" .component) -}}
+{{- end -}}
+{{- printf "%s:%s@%s" $repository $tag $digest -}}
+{{- else -}}
 {{- printf "%s@%s" $repository $digest -}}
+{{- end -}}
 {{- end }}
 
 {{- define "agentic-testops.imagePullSecrets" -}}

@@ -32,6 +32,15 @@ grep -q 'harbor.dinecodetalkers.com/agentic-testops/redis@sha256:' "$rendered"
 grep -q 'POSTGRES_SERVER: "postgres.dinecodetalkers.com"' "$rendered"
 grep -q 'REDIS_HOST: "testops-redis"' "$rendered"
 
+# Release manifests show the version tag while retaining the verified digest.
+tagged=(--set-string api.image.tag=v0.1.0 --set-string worker.image.tag=v0.1.0)
+helm lint "$chart_dir" -f "$chart_dir/values-prod.yaml" "${settings[@]}" "${tagged[@]}"
+helm template testops "$chart_dir" --namespace testops \
+  -f "$chart_dir/values-prod.yaml" "${settings[@]}" "${tagged[@]}" > "$rendered"
+grep -q 'agentic-testops/api:v0.1.0@sha256:' "$rendered"
+grep -q 'agentic-testops/worker:v0.1.0@sha256:' "$rendered"
+grep -q 'LLM_INCLUDE_TEMPERATURE: "false"' "$rendered"
+
 if grep -q '^kind: Secret$' "$rendered"; then
   echo 'The chart must not create credentials.' >&2
   exit 1
