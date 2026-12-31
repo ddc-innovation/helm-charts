@@ -76,9 +76,14 @@ For the Innonet release, use the RevOps Rancher migration workflow in
 5. Configure the exact Keycloak API audience, SPA callback and public origin for
    this environment. Give the API network access to RDS and to its external
    integrations. The browser must reach Keycloak.
-6. For EKS Auto Mode, create an ALB `IngressClass` / `IngressClassParams` and
-   configure certificate, subnets and DNS outside this chart. Set
-   `ingress.className` to the class name you created.
+6. For an EKS Auto Mode NLB with TLS passthrough, leave `ingress.enabled=false`
+   and set `web.tls.existingSecret` to a Kubernetes TLS Secret with `tls.crt`
+   and `tls.key` in the release namespace. The web pod accepts HTTPS on 8443
+   and serves requests through the existing Nginx site over loopback. Point
+   the NLB TCP listener on 443 at the web pods' named `https` port. The chart
+   checks readiness over HTTPS. Restart the web Deployment after rotating the
+   certificate so Nginx reloads it. For ALB deployments, configure an
+   `IngressClass`, certificate, subnets and DNS and set `ingress.className`.
 
 The API's `IDistributedCache` currently uses a **MySQL table**. ElastiCache is
 not a prerequisite for this chart. Moving that cache to ElastiCache would be a

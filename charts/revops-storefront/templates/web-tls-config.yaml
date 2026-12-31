@@ -1,0 +1,24 @@
+{{- if and .Values.deployment.enabled .Values.web.tls.existingSecret }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "revops.fullname" . }}-web-tls
+  labels:
+    {{- include "revops.labels" . | nindent 4 }}
+data:
+  revops-tls.conf: |
+    server {
+        listen 8443 ssl;
+        server_name _;
+        ssl_certificate /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        location / {
+            proxy_pass http://127.0.0.1:80;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+{{- end }}

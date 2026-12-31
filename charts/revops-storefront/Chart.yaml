@@ -2,5 +2,5 @@ apiVersion: v2
 name: revops-storefront
 description: RevOps web and API workloads for an external MySQL database
 type: application
-version: 0.2.0
+version: 0.3.0
 appVersion: "migration-candidate"

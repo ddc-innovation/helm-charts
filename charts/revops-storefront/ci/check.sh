@@ -44,4 +44,17 @@ grep -q 'harbor.dinecodetalkers.com/revops/web@sha256:' "$rendered"
 grep -q 'name: harbor-revops-pull' "$rendered"
 grep -A1 'name: CaptureIntelligence__Enabled' "$rendered" | grep -q 'value: "false"'
 grep -A1 'name: StackAI__Enabled' "$rendered" | grep -q 'value: "false"'
+if grep -q 'containerPort: 8443' "$rendered"; then
+  echo 'Rancher must opt in to the TLS listener.' >&2
+  exit 1
+fi
+
+helm template revops "$chart_dir" --namespace revops-dev \
+  -f "$chart_dir/values-render.yaml" --set ingress.enabled=false \
+  --set web.tls.existingSecret=revops-web-tls > "$rendered"
+grep -q 'listen 8443 ssl;' "$rendered"
+grep -q 'containerPort: 8443' "$rendered"
+grep -q 'secretName: "revops-web-tls"' "$rendered"
+grep -q 'scheme: HTTPS' "$rendered"
+grep -q 'targetPort: https' "$rendered"
 echo 'RevOps chart validation passed.'

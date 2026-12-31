@@ -12,6 +12,12 @@ spec:
       port: {{ .Values.web.service.port }}
       targetPort: http
       protocol: TCP
+    {{- if .Values.web.tls.existingSecret }}
+    - name: https
+      port: 8443
+      targetPort: https
+      protocol: TCP
+    {{- end }}
   selector:
     {{- include "revops.webSelector" . | nindent 4 }}
 {{- end }}
