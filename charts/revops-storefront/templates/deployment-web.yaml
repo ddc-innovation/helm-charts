@@ -24,12 +24,32 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       automountServiceAccountToken: false
+      {{- if .Values.web.tls.existingSecret }}
+      volumes:
+        - name: web-tls
+          secret:
+            secretName: {{ .Values.web.tls.existingSecret | quote }}
+        - name: web-tls-config
+          configMap:
+            name: {{ include "revops.fullname" . }}-web-tls
+      {{- end }}
       containers:
         - name: web
           image: {{ include "revops.webImage" . | quote }}
           imagePullPolicy: {{ .Values.web.image.pullPolicy }}
           ports:
             - {name: http, containerPort: 80, protocol: TCP}
+            {{- if .Values.web.tls.existingSecret }}
+            - {name: https, containerPort: 8443, protocol: TCP}
+          volumeMounts:
+            - name: web-tls
+              mountPath: /etc/nginx/tls
+              readOnly: true
+            - name: web-tls-config
+              mountPath: /etc/nginx/conf.d/revops-tls.conf
+              subPath: revops-tls.conf
+              readOnly: true
+            {{- end }}
           env:
             {{- range $key, $value := .Values.web.env }}
             - name: {{ $key }}
@@ -42,7 +62,11 @@ spec:
             periodSeconds: 5
             failureThreshold: 12
           readinessProbe:
+            {{- if .Values.web.tls.existingSecret }}
+            httpGet: {path: /health/ready, port: https, scheme: HTTPS}
+            {{- else }}
             httpGet: {path: /health/ready, port: http}
+            {{- end }}
             periodSeconds: 10
             failureThreshold: 3
           livenessProbe:

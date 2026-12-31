@@ -54,6 +54,9 @@ api:
 
 web:
   replicaCount: 1
+  tls:
+    # Optional kubernetes.io/tls Secret for a TCP load balancer on port 443.
+    existingSecret: ""
   image:
     repository: ""
     tag: ""
