@@ -6,6 +6,30 @@ nameOverride: ""
 fullnameOverride: ""
 imagePullSecrets: []
 
+# Select one provider. Only the selected provider's settings are rendered.
+# These values are public. Keep credentials in the existing API Secret.
+identity:
+  provider: keycloak
+  redirectUri: ""
+  logoutUri: ""
+  scope: "openid profile email"
+  keycloak:
+    authority: ""
+    clientId: ""
+    audience: revops-storefront-api
+    # An empty value uses the API audience for client roles.
+    clientRolesAudience: ""
+    acceptLegacyRoleClaims: false
+  cognito:
+    authority: ""
+    domain: ""
+    clientId: ""
+    # Optional resource binding. Also sets the API audience.
+    resource: ""
+    requireEmailClaim: true
+    # Exact Cognito group names mapped to RevOps roles.
+    groupRoles: {}
+
 api:
   replicaCount: 1
   image:
@@ -24,10 +48,6 @@ api:
     ASPNETCORE_ENVIRONMENT: Production
     ASPNETCORE_URLS: "http://+:8080"
     RevOps__AppEnvironment: Production
-    Oidc__Authority: ""
-    Oidc__Audience: revops-storefront-api
-    Oidc__RequireHttpsMetadata: "true"
-    Oidc__AllowDevelopmentAuthentication: "false"
     Cors__AllowedOrigins__0: ""
     StackAI__Enabled: "false"
     SharePoint__Enabled: "false"
@@ -59,10 +79,7 @@ web:
     tag: ""
     digest: ""
     pullPolicy: IfNotPresent
-  # VITE_* values are baked into the web image by CodeBuild. These runtime
-  # values only render the Nginx response header template.
-  env:
-    KEYCLOAK_ORIGIN: ""
+  env: {}
   service:
     port: 80
   podAnnotations: {}

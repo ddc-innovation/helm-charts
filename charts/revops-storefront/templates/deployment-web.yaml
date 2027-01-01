@@ -14,23 +14,35 @@ spec:
     metadata:
       labels:
         {{- include "revops.webSelector" . | nindent 8 }}
-      {{- with .Values.web.podAnnotations }}
       annotations:
+        checksum/auth-config: {{ include (print $.Template.BasePath "/web-auth.yaml") . | sha256sum }}
+        {{- with .Values.web.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       automountServiceAccountToken: false
+      volumes:
+        - name: web-auth
+          configMap:
+            name: {{ include "revops.fullname" . }}-web-auth
       containers:
         - name: web
           image: {{ include "revops.webImage" . | quote }}
           imagePullPolicy: {{ .Values.web.image.pullPolicy }}
           ports:
             - {name: http, containerPort: 80, protocol: TCP}
+          volumeMounts:
+            - name: web-auth
+              mountPath: /usr/share/nginx/html/auth-config.js
+              subPath: auth-config.js
+              readOnly: true
           env:
+            - name: KEYCLOAK_ORIGIN
+              value: {{ include "revops.identity.tokenOrigin" . | quote }}
             {{- range $key, $value := .Values.web.env }}
             - name: {{ $key }}
               value: {{ $value | toString | quote }}

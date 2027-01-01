@@ -1,21 +1,26 @@
-# Render-only example. Replace every example.invalid value before deploying.
+# Keycloak render-only example. Replace the endpoints, client IDs and images before deployment.
 deployment:
   enabled: true
+identity:
+  provider: keycloak
+  redirectUri: https://revops.example.invalid/auth/callback
+  logoutUri: https://revops.example.invalid/
+  keycloak:
+    authority: https://sso.example.invalid/realms/dev
+    clientId: revops-storefront-spa
+    audience: revops-storefront-api
 api:
   image:
     repository: example.invalid/revops-api
     tag: example
     digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   env:
-    Oidc__Authority: https://sso.example.invalid/realms/dev
     Cors__AllowedOrigins__0: https://revops.example.invalid
 web:
   image:
     repository: example.invalid/revops-web
     tag: example
     digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-  env:
-    KEYCLOAK_ORIGIN: https://sso.example.invalid
 ingress:
   enabled: true
   host: revops.example.invalid

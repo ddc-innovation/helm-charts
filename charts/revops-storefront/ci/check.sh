@@ -6,6 +6,8 @@ rendered="$(mktemp)"
 trap 'rm -f "$rendered"' EXIT
 
 helm lint "$chart_dir" -f "$chart_dir/values-render.yaml"
+helm lint "$chart_dir" -f "$chart_dir/values-cognito.yaml"
+python3 "$chart_dir/ci/check-identity.py"
 helm template revops "$chart_dir" --namespace revops-dev \
   -f "$chart_dir/values-render.yaml" > "$rendered"
 

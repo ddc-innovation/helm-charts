@@ -1,0 +1,11 @@
+{{- if .Values.deployment.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "revops.fullname" . }}-web-auth
+  labels:
+    {{- include "revops.labels" . | nindent 4 }}
+data:
+  auth-config.js: |-
+    {{- include "revops.identity.browser" . | nindent 4 }}
+{{- end }}
