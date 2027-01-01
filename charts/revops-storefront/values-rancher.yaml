@@ -1,5 +1,13 @@
 # Innonet RKE2. Supply both image digests and the existing Secrets before enabling deployment.
 fullnameOverride: revops
+identity:
+  provider: keycloak
+  redirectUri: https://revops.dinecodetalkers.com/auth/callback
+  logoutUri: https://revops.dinecodetalkers.com/
+  keycloak:
+    authority: https://sso.dinecodetalkers.com/realms/innonet
+    clientId: revops-storefront-spa
+    audience: revops-storefront-api
 imagePullSecrets:
   - name: harbor-revops-pull
 api:
@@ -10,7 +18,6 @@ api:
   sharePointCertificate:
     existingSecret: revops-sharepoint
   env:
-    Oidc__Authority: https://sso.dinecodetalkers.com/realms/innonet
     Cors__AllowedOrigins__0: https://revops.dinecodetalkers.com
     SharePoint__Enabled: "true"
     SharePoint__TenantHost: dinedevcorp.sharepoint.com
@@ -20,8 +27,6 @@ api:
 web:
   image:
     repository: harbor.dinecodetalkers.com/revops/web
-  env:
-    KEYCLOAK_ORIGIN: https://sso.dinecodetalkers.com
 ingress:
   enabled: true
   className: traefik

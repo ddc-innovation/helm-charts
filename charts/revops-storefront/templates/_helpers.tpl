@@ -50,9 +50,15 @@ app.kubernetes.io/component: web
 {{- define "revops.validate" -}}
 {{- if .Values.deployment.enabled -}}
 {{- $_ := required "api.existingSecret is required" .Values.api.existingSecret -}}
-{{- $_ := required "api.env.Oidc__Authority is required" (index .Values.api.env "Oidc__Authority") -}}
 {{- $_ := required "api.env.Cors__AllowedOrigins__0 is required" (index .Values.api.env "Cors__AllowedOrigins__0") -}}
-{{- $_ := required "web.env.KEYCLOAK_ORIGIN is required" (index .Values.web.env "KEYCLOAK_ORIGIN") -}}
+{{- range $key, $_ := .Values.api.env -}}
+{{- if or (hasPrefix "oidc__" (lower $key)) (hasPrefix "oidc:" (lower $key)) (eq (upper $key) "REVOPS_IDENTITY_CONFIG") -}}
+{{- fail "Configure authentication under identity instead of api.env" -}}
+{{- end -}}
+{{- end -}}
+{{- if hasKey .Values.web.env "KEYCLOAK_ORIGIN" -}}
+{{- fail "KEYCLOAK_ORIGIN is derived from identity and cannot be set in web.env" -}}
+{{- end -}}
 {{- if hasKey .Values.web.env "SHAREPOINT_TENANT_HOST" -}}
 {{- fail "Set api.env.SharePoint__TenantHost only; web SHAREPOINT_TENANT_HOST derives from it" -}}
 {{- end -}}

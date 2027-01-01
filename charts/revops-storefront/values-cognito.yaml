@@ -1,0 +1,31 @@
+# Render-only example. Replace the pool, app client, endpoints and images before deployment.
+deployment:
+  enabled: true
+identity:
+  provider: cognito
+  redirectUri: https://revops.example.invalid/auth/callback
+  logoutUri: https://revops.example.invalid/
+  cognito:
+    authority: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_example
+    domain: https://example.auth.us-east-1.amazoncognito.com
+    clientId: public-spa-client-id
+    resource: https://revops.example.invalid/api
+    requireEmailClaim: true
+    groupRoles:
+      revops-growth: Growth
+      revops-team-lead: Team Lead
+      revops-expert: Expert
+      revops-finance: Finance
+      revops-admin: Admin
+api:
+  image:
+    repository: example.invalid/revops-api
+    tag: example
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  env:
+    Cors__AllowedOrigins__0: https://revops.example.invalid
+web:
+  image:
+    repository: example.invalid/revops-web
+    tag: example
+    digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

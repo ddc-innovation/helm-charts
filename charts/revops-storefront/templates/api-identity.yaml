@@ -1,0 +1,11 @@
+{{- if .Values.deployment.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "revops.fullname" . }}-api-identity
+  labels:
+    {{- include "revops.labels" . | nindent 4 }}
+data:
+  identity.json: |-
+    {{- include "revops.identity.api" . | nindent 4 }}
+{{- end }}
